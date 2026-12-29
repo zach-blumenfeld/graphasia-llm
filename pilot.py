@@ -283,7 +283,7 @@ def supervise(count):
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "worker":
+    if sys.argv[1:2] == ["worker"]:
         worker(int(sys.argv[2]), int(sys.argv[3]))
     else:
         supervise(int(os.environ.get("WORKERS", 2)))

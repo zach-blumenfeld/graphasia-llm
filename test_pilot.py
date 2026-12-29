@@ -1,4 +1,8 @@
 import json
+import os
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -16,6 +20,18 @@ class TestPilot(unittest.TestCase):
         self.s = Steering(
             self.graph, torch.randn(3, 32), torch.randn(3, 32), torch.randn(2, 32)
         )
+
+    def test_launcher_without_arguments(self):
+        # Reach the supervisor device check without loading weights on any GPU.
+        with tempfile.TemporaryDirectory() as folder:
+            proc = subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("pilot.py"))],
+                env=dict(os.environ, RUN=folder, WORKERS="0"),
+                capture_output=True,
+                text=True,
+                timeout=90,
+            )
+            self.assertIn("RuntimeError: Check nvidia-smi and WORKERS", proc.stderr)
 
     def test_sparse(self):
         p = torch.tensor([[0.3, 0.4, 0.3]])
