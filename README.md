@@ -10,6 +10,8 @@ GraphSteer has an interesting potential advantage over conventional retrieval.
 
 These are properties of the proposed generation path. Encoding and storing the graph costs resources, and the model scores concepts at every generation step. Evaluation separately uses an embedding model to measure similarity.
 
+[Potential productization and usage](docs/potential-productization-and-usage/README.md) covers customer workflows, graph loading time, cache reuse and proposed live updates.
+
 ## GraphSteering vs GraphRAG
 
 GraphRAG typically retrieves graph evidence and gives it to a language model as context. GraphSteering uses the model's hidden state to weight cached concepts and adds a direction to that state as it writes. The question is whether this changes terminology and use of relationships while preserving meaning and fluency.
