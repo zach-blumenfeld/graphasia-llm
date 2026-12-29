@@ -45,3 +45,17 @@ A is the frozen Qwen3-8B baseline, B scores nodes without propagation, C propaga
 Read **Both** on free recall first. This is the fraction of changed questions answered correctly on both blind versions. Blind and Swap accuracy separately can be misleading. An unchanging A/B choice gets exactly one right per changed pair if it gives a valid answer. Flip measures any normalized response change, even a wrong one. Drift measures changes on untouched controls. A and B have identical inputs across blind versions and should show no flips. Check numerical noise or leakage if they do.
 
 Choices are balanced within task with fixed candidate order across blind versions. Public distractors differ, so original accuracy is descriptive. Pair scoring ignores case, repeated whitespace, a trailing period and order of pipe-separated basket elements. Extra explanatory text fails exact scoring. The generation limits are 12 tokens for choices and 40 for recall. Inspect Cap and raw answers. Scores are exploratory. Success on this one fixed graph would warrant replication with independently generated versions.
+
+## Did the odds move even when the answer stayed the same?
+
+From the repository root on the original VM with one GPU free, run `bash northwind.sh odds`. Use the same NW_RUN directory if customized. This separate diagnostic reads the frozen dataset and activation cache, and writes only to `runs/northwind/odds/` by default. The pilot stored text without logits. A new forward pass replays the first token of each choice prompt on Blind and Swap, with the original batch size, strength, model revision and chat template. It skips recall and Original. Small numerical differences from the previous run are possible.
+
+For each changed question, let new be the correct label on Swap and old the correct label on Blind. Compute
+
+    Δ = (logit_new − logit_old) on Swap − (logit_new − logit_old) on Blind
+
+This is the change in natural log odds because the softmax normalizers cancel. If A led B by 3 logits before and by 2 after an A-to-B swap, Δ is +1 even though A still wins. Positive favors the new answer. Negative favors the old one. Flat means the recorded margin stayed exactly equal at model precision. BF16 rounding can hide small movements.
+
+Read the mean and median Δ beside counts toward, flat and away on the 68 changed questions. Compare mean absolute movement with the 12 stable controls, where direction is irrelevant. A and B are negative controls. F receives explicit evidence. A+B mass measures how much first-token probability belongs to the literal A and B tokens. Top A/B is the fraction of first-token winners that are either label. Both use all 80 questions across both blinded versions. Low coverage means the model may begin with whitespace or an explanation. These are first-token preferences, not full-response probabilities or proof of knowledge transfer.
+
+The terminal shows the overall result. summary.csv breaks it down by task. pairs.csv contains raw label logits, margins and coverage for each mode and question. scores.json combines both with the run fingerprint. Run the CPU tests with the study Python environment via `python -m unittest diagnostics.test_odds` after preparation.
