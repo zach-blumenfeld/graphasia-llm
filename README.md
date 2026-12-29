@@ -74,3 +74,5 @@ Domain expression is mean specialist word log odds estimated on independent abst
 KL compares steered and frozen next-token distributions at the same generated prefix using separate KV caches. This extra evaluation pass costs time. Latency sums generation GPU timings through each output's last token, excluding reference scoring. A runs singly and B–E batch four strengths, so these timings do not establish a deployment speedup. With five observations, nearest-rank p95 equals max.
 
 [Separate token cross-attention on AutoFix](autofix/cross/README.md) tests access to graph memory without adding schema positions to the language context.
+
+[AutoFix strength and depth sweep](autofix/sweep/README.md) compares compressed and token-level graph interventions at matched per-block strength.
