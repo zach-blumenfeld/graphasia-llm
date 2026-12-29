@@ -1,0 +1,114 @@
+[
+  {
+    "id": "Q01",
+    "group": "lookup",
+    "question": "Return the diagnostic description of P0301.",
+    "sql": "SELECT description FROM dtc_codes WHERE code='P0301'",
+    "ordered": false
+  },
+  {
+    "id": "Q02",
+    "group": "lookup",
+    "question": "What are the make, model, model year and engine of VIN FAL20T20220002, in that order?",
+    "sql": "SELECT make,model,year,engine FROM vehicles WHERE vin='FAL20T20220002'",
+    "ordered": false
+  },
+  {
+    "id": "Q03",
+    "group": "lookup",
+    "question": "List each superseded part number and its replacement part number.",
+    "sql": "SELECT part_number,superseded_by FROM parts WHERE superseded_by IS NOT NULL",
+    "ordered": false
+  },
+  {
+    "id": "Q04",
+    "group": "lookup",
+    "question": "How many distinct vehicles had a P0301 repair visit in 2025? Return one number.",
+    "sql": "SELECT count(distinct vin) FROM work_orders WHERE dtc_code='P0301' and opened>='2025-01-01' and opened<'2026-01-01'",
+    "ordered": false
+  },
+  {
+    "id": "Q05",
+    "group": "join",
+    "question": "List every superseded part name with the name of its replacement.",
+    "sql": "SELECT p.name,r.name FROM parts p JOIN parts r ON p.superseded_by=r.part_number",
+    "ordered": false
+  },
+  {
+    "id": "Q06",
+    "group": "join",
+    "question": "For P0301 visits, return the vehicle model and number of visits for every model with at least one such visit.",
+    "sql": "SELECT model,count(*) FROM work_orders JOIN vehicles USING(vin) WHERE dtc_code='P0301' GROUP BY model",
+    "ordered": false
+  },
+  {
+    "id": "Q07",
+    "group": "join",
+    "question": "For each part installed on a Falcon during a P0301 visit, give its part number, name and total units installed.",
+    "sql": "SELECT p.part_number,p.name,sum(l.qty) FROM vehicles v JOIN work_orders w ON v.vin=w.vin JOIN work_order_parts l ON l.wo_id=w.wo_id JOIN parts p ON l.part_number=p.part_number WHERE v.model='Falcon' AND w.dtc_code='P0301' GROUP BY p.part_number,p.name",
+    "ordered": false
+  },
+  {
+    "id": "Q08",
+    "group": "join",
+    "question": "List the five most frequent trouble codes on comeback visits. Return code, diagnostic description and visit count, highest count first, then ascending code.",
+    "sql": "SELECT d.code,d.description,count(*) FROM dtc_codes d JOIN work_orders w ON w.dtc_code=d.code WHERE w.comeback=1 GROUP BY d.code,d.description ORDER BY 3 DESC,1 LIMIT 5",
+    "ordered": true
+  },
+  {
+    "id": "Q09",
+    "group": "metric",
+    "question": "For each model with at least one P0301 visit, return model, number of visits and comeback rate as a fraction rounded to four decimals.",
+    "sql": "SELECT model,count(*),round(avg(w.comeback),4) FROM vehicles v JOIN work_orders w USING(vin) WHERE dtc_code='P0301' GROUP BY model",
+    "ordered": false
+  },
+  {
+    "id": "Q10",
+    "group": "metric",
+    "question": "Return total standard labor hours for all comeback visits in 2024, rounded to one decimal.",
+    "sql": "SELECT round(sum(labor_hours),1) FROM procedures JOIN work_orders USING(procedure_id) WHERE comeback=1 AND opened LIKE '2024-%'",
+    "ordered": false
+  },
+  {
+    "id": "Q11",
+    "group": "metric",
+    "question": "Which five parts had the most units installed in 2025? Return part number and total units, descending by units, breaking ties by ascending part number.",
+    "sql": "SELECT part_number,sum(qty) FROM work_order_parts JOIN work_orders USING(wo_id) WHERE opened LIKE '2025-%' GROUP BY part_number ORDER BY 2 DESC,1 LIMIT 5",
+    "ordered": true
+  },
+  {
+    "id": "Q12",
+    "group": "metric",
+    "question": "For vehicles with the same model and engine as VIN FAL20T20220002, excluding that VIN, return each procedure name, visit count and comeback rate (fraction rounded to four decimals) for P0301 visits. Only include procedures used.",
+    "sql": "SELECT p.name,count(*),round(avg(w.comeback),4) FROM vehicles r JOIN vehicles v ON r.model=v.model AND r.engine=v.engine AND r.vin<>v.vin JOIN work_orders w ON w.vin=v.vin JOIN procedures p ON p.procedure_id=w.procedure_id WHERE r.vin='FAL20T20220002' AND w.dtc_code='P0301' GROUP BY p.name",
+    "ordered": false
+  },
+  {
+    "id": "Q13",
+    "group": "grain",
+    "question": "How many repair visits used at least one superseded part? Count a visit once regardless of the number of parts.",
+    "sql": "SELECT count(distinct wo_id) FROM work_order_parts JOIN parts USING(part_number) WHERE superseded_by IS NOT NULL",
+    "ordered": false
+  },
+  {
+    "id": "Q14",
+    "group": "grain",
+    "question": "Return the total number of vehicles without any repair visit. Include a zero if none.",
+    "sql": "SELECT count(*) FROM vehicles v WHERE NOT EXISTS (SELECT 1 FROM work_orders w WHERE w.vin=v.vin)",
+    "ordered": false
+  },
+  {
+    "id": "Q15",
+    "group": "grain",
+    "question": "For P0301 visits, report total visits and total units installed as a single row. Include visits with no parts.",
+    "sql": "SELECT count(distinct w.wo_id),coalesce(sum(l.qty),0) FROM work_orders w LEFT JOIN work_order_parts l ON w.wo_id=l.wo_id WHERE w.dtc_code='P0301'",
+    "ordered": false
+  },
+  {
+    "id": "Q16",
+    "group": "grain",
+    "question": "Return total standard labor hours for visits installing at least two distinct parts, rounded to one decimal. Count labor once per visit.",
+    "sql": "SELECT round(sum(p.labor_hours),1) FROM procedures p JOIN work_orders w USING(procedure_id) JOIN (SELECT wo_id FROM work_order_parts GROUP BY wo_id HAVING count(distinct part_number)>=2) l USING(wo_id)",
+    "ordered": false
+  }
+]

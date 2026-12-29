@@ -1,0 +1,18 @@
+{
+  "Q01": "SELECT description FROM dtc_codes WHERE code='P0301'",
+  "Q02": "SELECT make,model,year,engine FROM vehicles WHERE vin='FAL20T20220002'",
+  "Q03": "SELECT part_number,superseded_by FROM parts WHERE superseded_by IS NOT NULL",
+  "Q04": "SELECT count(distinct vin) FROM work_orders WHERE dtc_code='P0301' and opened>='2025-01-01' and opened<'2026-01-01'",
+  "Q05": "SELECT p.name,r.name FROM parts p JOIN parts r ON p.superseded_by=r.part_number",
+  "Q06": "SELECT model,count(*) FROM work_orders JOIN vehicles USING(vin) WHERE dtc_code='P0301' GROUP BY model",
+  "Q07": "SELECT p.part_number,p.name,sum(l.qty) FROM vehicles v JOIN work_orders w ON v.vin=w.vin JOIN work_order_parts l ON l.wo_id=w.wo_id JOIN parts p ON l.part_number=p.part_number WHERE v.model='Falcon' AND w.dtc_code='P0301' GROUP BY p.part_number,p.name",
+  "Q08": "SELECT d.code,d.description,count(*) FROM dtc_codes d JOIN work_orders w ON w.dtc_code=d.code WHERE w.comeback=1 GROUP BY d.code,d.description ORDER BY 3 DESC,1 LIMIT 5",
+  "Q09": "SELECT model,count(*),round(avg(w.comeback),4) FROM vehicles v JOIN work_orders w USING(vin) WHERE dtc_code='P0301' GROUP BY model",
+  "Q10": "SELECT round(sum(labor_hours),1) FROM procedures JOIN work_orders USING(procedure_id) WHERE comeback=1 AND opened LIKE '2024-%'",
+  "Q11": "SELECT part_number,sum(qty) FROM work_order_parts JOIN work_orders USING(wo_id) WHERE opened LIKE '2025-%' GROUP BY part_number ORDER BY 2 DESC,1 LIMIT 5",
+  "Q12": "SELECT p.name,count(*),round(avg(w.comeback),4) FROM vehicles r JOIN vehicles v ON r.model=v.model AND r.engine=v.engine AND r.vin<>v.vin JOIN work_orders w ON w.vin=v.vin JOIN procedures p ON p.procedure_id=w.procedure_id WHERE r.vin='FAL20T20220002' AND w.dtc_code='P0301' GROUP BY p.name",
+  "Q13": "SELECT count(distinct wo_id) FROM work_order_parts JOIN parts USING(part_number) WHERE superseded_by IS NOT NULL",
+  "Q14": "SELECT count(*) FROM vehicles v WHERE NOT EXISTS (SELECT 1 FROM work_orders w WHERE w.vin=v.vin)",
+  "Q15": "SELECT count(distinct w.wo_id),coalesce(sum(l.qty),0) FROM work_orders w LEFT JOIN work_order_parts l ON w.wo_id=l.wo_id WHERE w.dtc_code='P0301'",
+  "Q16": "SELECT round(sum(p.labor_hours),1) FROM procedures p JOIN work_orders w USING(procedure_id) JOIN (SELECT wo_id FROM work_order_parts GROUP BY wo_id HAVING count(distinct part_number)>=2) l USING(wo_id)"
+}

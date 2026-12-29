@@ -14,6 +14,8 @@ These are properties of the proposed generation path. Encoding and storing the g
 
 [Experiment 2 · Northwind](northwind/README.md) tests whether answers follow changed transaction facts under fixed prompts.
 
+[Northwind results and audit](northwind/RESULTS.md) · [Experiment 3 · AutoFix text-to-SQL](autofix/README.md)
+
 ## GraphSteering vs GraphRAG
 
 GraphRAG typically retrieves graph evidence and gives it to a language model as context. GraphSteering uses the model's hidden state to weight cached concepts and adds a direction to that state as it writes. The question is whether this changes terminology and use of relationships while preserving meaning and fluency.
