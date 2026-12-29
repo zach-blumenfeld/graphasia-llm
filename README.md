@@ -72,3 +72,5 @@ Compare C with B to isolate graph connectivity, then D and E with C at matching 
 Domain expression is mean specialist word log odds estimated on independent abstract/lay pairs. Anti-slop counts Slopless flags per 1,000 words. Generation integrity is repeated trigram fraction. Content preservation is MiniLM source cosine for summaries and rewrites. These proxies cannot verify facts. Slopless and cosine appear after generation. Loop flags and token caps (1,024 writing, 32 relationship) are separate. Raw rows include additional detector scores.
 
 KL compares steered and frozen next-token distributions at the same generated prefix using separate KV caches. This extra evaluation pass costs time. Latency sums generation GPU timings through each output's last token, excluding reference scoring. A runs singly and B–E batch four strengths, so these timings do not establish a deployment speedup. With five observations, nearest-rank p95 equals max.
+
+[Separate token cross-attention on AutoFix](autofix/cross/README.md) tests access to graph memory without adding schema positions to the language context.
