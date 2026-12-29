@@ -1,6 +1,6 @@
 # AutoFix · Does graph steering improve text-to-SQL?
 
-Status at publication: CPU checks passed. The 8B GPU experiment is pending. No training. This is a 16-question pilot on six tables. Each question moves accuracy by 6.25 percentage points.
+[Extend an existing run to nine modes](nine/README.md). No training. This is a 16-question pilot on six tables. Each question moves accuracy by 6.25 percentage points.
 
 ## Existing two-L4 VM
 
